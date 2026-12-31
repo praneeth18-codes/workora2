@@ -1,167 +1,175 @@
-# <App Name>
+# Workora
 
-> **Chest No:** `<Chest Number>`  
-> **Platform:** Android (Flutter)  
-> **Latest Release:** `v1.0.0` — `apk/<AppName>.apk`  
-> **Status:** `<Completed / Prototype / In Progress>`
+**Know your workplace rights — anytime, offline.**
 
----
-
-## Description
-
-<!-- Write a clear, engaging 6–8 line description covering:
-  1. What the app is and the real-world problem it solves.
-  2. Who the target users are.
-  3. Core workflows (what a user can actually do end-to-end).
-  4. What makes the experience smooth, safe, or practical.
-  5. Whether it runs offline/locally or connects to a backend.
-  6. The overall design approach (e.g., accessible Material 3 UI). -->
-
-`<Line 1: Introduce the app and the problem it addresses.>`
-`<Line 2: Explain who the primary users are and how they benefit.>`
-`<Line 3: Describe the core end-to-end workflow.>`
-`<Line 4: Highlight key capabilities such as search, filtering, tracking, or alerts.>`
-`<Line 5: Explain data storage/persistence and offline support.>`
-`<Line 6: Mention the UI/UX design focus (accessibility, clarity, light/dark mode).>`
-`<Line 7: Note privacy, validation, or safety safeguards included.>`
-`<Line 8: Summarize the current scope (e.g., local demo vs. live multi-user backend).>`
+Workora (`com.example.workora`, version `1.0.0`) is an offline-first Flutter application that teaches employee rights through clear explanations, real-world workplace examples, interactive quizzes, official statutory references, and local progress tracking.
 
 ---
 
-## Outcome
+## Features
 
-<!-- Summarize the concrete results achieved by this application in 3–5 lines or bullets. -->
-
-- **User Impact:** `<How the app simplifies, speeds up, or improves the target task.>`
-- **Functional Deliverable:** `<Fully working Flutter prototype with X screens, local persistence, and release APK.>`
-- **Quality & Reliability:** `<Verified with flutter analyze, unit/widget tests, and device/emulator testing.>`
-
----
-
-## Technology Used
-
-| Category | Technology / Tool |
-|---|---|
-| **Framework & Language** | Flutter, Dart |
-| **UI & Design** | Material 3 (`ThemeData`, light/dark themes, responsive layout) |
-| **State Management** | `<e.g., Provider / Riverpod / ChangeNotifier>` |
-| **Local Storage / DB** | `<e.g., SQLite (sqflite) / SharedPreferences / Hive>` |
-| **Media & Device APIs** | `<e.g., image_picker, path_provider, notifications, location>` |
-| **Testing & Quality** | `flutter_test`, `flutter analyze` |
-| **Version Control** | Git, GitHub (`commit-progression-changelog-builder` workflow) |
+- **Home Dashboard (`HomeScreen`)**: Welcome section, XP & Level tracker, Daily Streak (current & best), Learning Progress bar, unlockable Achievement Badges (`First Step`, `Quiz Starter`, `3-Day Streak`, `Rights Explorer`), Featured Topic, Quick Shortcuts, and Saved Topics card.
+- **Learn & Topic Details (`LearnScreen`, `TopicDetailScreen`)**: 6 employee rights categories (**Workplace Safety**, **Fair Treatment**, **Wages**, **Working Hours**, **Leave**, **Workplace Complaints**), search across titles/descriptions/tags, category filter chips, responsive 1-column/2-column layout, practical examples, lawful next steps, statutory references, and an educational disclaimer.
+- **Saved Topics (`SavedTopicsScreen`)**: Bookmark and remove topics locally with persistence across app restarts.
+- **Interactive Quizzes (`QuizScreen`, `QuizPlayScreen`, `QuizResultsScreen`)**: 12 multiple-choice questions across all 6 topics, progress indicators, submission disabled until an answer is selected, instant feedback with explanations, score summary, answer review, retry option, and links to related topics.
+- **Legal & Official References (`ReferenceScreen`)**: Searchable offline statutory citations (`OSH Act`, `Title VII / EEOC`, `FLSA`, `FMLA`, `NLRA`), jurisdiction notes, category filters, practical examples, related topic chips, and educational disclaimer.
+- **Settings (`SettingsScreen`)**: Light / Dark / System theme mode, live font size scaling (`80%–140%`), daily learning goal (`1–6 topics`), notification preference toggle, and confirmed local data reset.
+- **Responsive & Accessible Design**: Adaptive `NavigationBar` (mobile `< 720px`) / `NavigationRail` (tablet) / extended `NavigationRail` (web `>= 1024px`), smooth `AnimatedSwitcher` and `WorkoraFadeSlideIn` transitions, 48dp minimum touch targets, semantic labels, and narrow-screen overflow guards.
+- **Original Branding**: Vector shield-and-`W` logo (`WorkoraLogo`, `assets/branding/workora_logo.svg`), Android vector launcher drawable, branded splash screen (`WorkoraSplashScreen`), and consistent app identity (`AppIdentity`).
+- **100% Offline-First**: Zero network calls or HTTP dependencies inside `Source-Code/lib/`.
 
 ---
 
-## Key Features
+## Technologies
 
-- **<Feature 1 Name>:** `<1–2 line explanation of what it does and why it matters.>`
-- **<Feature 2 Name>:** `<1–2 line explanation.>`
-- **<Feature 3 Name>:** `<1–2 line explanation.>`
-- **<Feature 4 Name>:** `<1–2 line explanation.>`
-- **<Feature 5 Name>:** `<1–2 line explanation.>`
-- **<Feature 6 Name>:** `<1–2 line explanation.>`
+- **Framework**: Flutter & Dart (`>= 3.14.3`)
+- **UI**: Material 3 (`useMaterial3: true`), `ColorScheme.fromSeed` (civic blue `#1565C0` & teal `#00897B`)
+- **Local Persistence**: `shared_preferences` (`^2.5.3`) via `OfflineStorageRepository`
+- **Testing**: `flutter_test` (unit & widget tests)
+- **Platforms**: Android (`com.example.workora`) & Web
+
+---
+
+## Architecture
+
+Workora follows a clean, layered offline-first architecture:
+
+- **`core/`**: Single-source app identity constants (`AppIdentity`).
+- **`models/`**: Immutable Dart models (`RightCategory`, `RightTopic`, `WorkplaceExample`, `ReferenceItem`, `QuizQuestion`, `QuizResult`, `AchievementBadge`, `AppSettings`, `LearningProgress`).
+- **`data/`**: Bundled offline seed content (`WorkoraSeedData`) and question bank (`WorkoraQuizBank`).
+- **`services/`**: Unified `OfflineStorageRepository` (with graceful error handling, `lastError` tracking, and safe JSON defaults) and `BookmarkStorageService` wrapper.
+- **`screens/`**: Stateful and stateless feature screens wired through `WorkoraApp` (`app.dart`).
+- **`widgets/`**: Reusable accessible UI primitives (`WorkoraBreakpoints`, `WorkoraFadeSlideIn`, `WorkoraPageLayout`, `WorkoraCard`, `WorkoraSectionHeader`, `WorkoraPrimaryButton`, `WorkoraLogo`).
+- **`theme/`**: Material 3 `AppTheme.lightTheme` and `AppTheme.darkTheme`.
+
+---
+
+## Folder Structure
+
+```text
+├── AUDIT.md
+├── CHANGELOG.md
+├── FINAL_REPORT.md
+├── IMPLEMENTATION_PLAN.md
+├── PROMPT.md
+├── README.md
+├── VERIFICATION.md
+├── apk/
+│   └── README.md
+├── assets/
+│   ├── README.md
+│   ├── branding/
+│   │   └── workora_logo.svg
+│   └── screenshots/
+├── setup/
+│   ├── AGENTS.md
+│   ├── COMMIT_COMMAND.md
+│   └── build_release.ps1
+└── Source-Code/
+    ├── android/
+    ├── web/
+    ├── pubspec.yaml
+    ├── lib/
+    │   ├── main.dart
+    │   ├── app.dart
+    │   ├── core/
+    │   │   └── app_identity.dart
+    │   ├── data/
+    │   │   ├── workora_seed_data.dart
+    │   │   └── workora_quiz_bank.dart
+    │   ├── models/
+    │   │   ├── achievement_badge.dart
+    │   │   ├── app_settings.dart
+    │   │   ├── learning_progress.dart
+    │   │   ├── quiz_question.dart
+    │   │   ├── quiz_result.dart
+    │   │   ├── reference_item.dart
+    │   │   ├── right_category.dart
+    │   │   ├── right_topic.dart
+    │   │   ├── workora_models.dart
+    │   │   └── workplace_example.dart
+    │   ├── screens/
+    │   │   ├── home_screen.dart
+    │   │   ├── learn_screen.dart
+    │   │   ├── quiz_play_screen.dart
+    │   │   ├── quiz_results_screen.dart
+    │   │   ├── quiz_screen.dart
+    │   │   ├── reference_screen.dart
+    │   │   ├── saved_topics_screen.dart
+    │   │   ├── settings_screen.dart
+    │   │   ├── splash_screen.dart
+    │   │   └── topic_detail_screen.dart
+    │   ├── services/
+    │   │   ├── bookmark_storage_service.dart
+    │   │   └── offline_storage_repository.dart
+    │   ├── theme/
+    │   │   └── app_theme.dart
+    │   └── widgets/
+    │       ├── workora_components.dart
+    │       └── workora_logo.dart
+    └── test/
+        ├── bookmark_storage_test.dart
+        ├── branding_identity_test.dart
+        ├── gamification_test.dart
+        ├── learn_screen_test.dart
+        ├── models_test.dart
+        ├── offline_storage_repository_test.dart
+        ├── quiz_bank_test.dart
+        ├── quiz_scoring_test.dart
+        ├── reference_screen_test.dart
+        ├── responsive_accessibility_test.dart
+        ├── settings_screen_test.dart
+        ├── widget_test.dart
+        └── workora_flow_test.dart
+```
 
 ---
 
 ## Screenshots
 
-<!-- Replace or add screenshots saved inside assets/screenshots/ -->
+Capture instructions and target filenames are documented in [assets/README.md](assets/README.md):
 
-| App Shell | `<Screen 2>` | `<Screen 3>` |
-| :---: | :---: | :---: |
-| ![App Shell](assets/screenshots/01-app-shell.png) | `<!-- assets/screenshots/02-...png -->` | `<!-- assets/screenshots/03-...png -->` |
-
----
-
-## App Icon (Optional)
-
-To set a custom Android app icon:
-1. Upload a square PNG image to `assets/icon.png` (recommended `1024×1024`).
-2. Run inside `Source-Code/`:
-   ```bash
-   flutter pub get
-   dart run flutter_launcher_icons
-   ```
-3. Rebuild the app/APK.
-
-> **No image?** Just leave it — if `assets/icon.png` isn't added, the default Flutter icon stays as-is and nothing breaks.
+| # | Screen | Target Path | Status |
+|---|---|---|---|
+| 1 | Home | `assets/screenshots/01-home.png` | screenshot not captured (`flutter` not on `PATH` in build shell) |
+| 2 | Learn | `assets/screenshots/02-learn.png` | screenshot not captured (`flutter` not on `PATH` in build shell) |
+| 3 | Topic Details | `assets/screenshots/03-topic-details.png` | screenshot not captured (`flutter` not on `PATH` in build shell) |
+| 4 | Quiz | `assets/screenshots/04-quiz.png` | screenshot not captured (`flutter` not on `PATH` in build shell) |
+| 5 | Reference | `assets/screenshots/05-reference.png` | screenshot not captured (`flutter` not on `PATH` in build shell) |
+| 6 | Settings | `assets/screenshots/06-settings.png` | screenshot not captured (`flutter` not on `PATH` in build shell) |
 
 ---
 
-## Latest Release & APK
+## Installation & Build
 
-- **Version:** `v1.0.0`
-- **Build Command:** `flutter build apk --release`
-- **APK File:** [`apk/`](apk/) → `apk/<AppName>.apk`
-- **Changelog Entry:** See the top section of [CHANGELOG.md](CHANGELOG.md) for the latest release notes and commit progression.
+Requires the Flutter SDK on `PATH`.
 
----
-
-## Project Structure
-
-```text
-.
-├── Source-Code/        # Flutter application (lib/, android/, web/, test/, pubspec.yaml)
-├── apk/                # Compiled release APK build output
-├── assets/
-│   └── screenshots/    # App screenshots embedded in README & documentation
-├── .agents/            # Commit progression changelog builder skill
-├── setup/              # Setup scripts (setup.ps1, setup.sh) & workflow instructions
-├── CHANGELOG.md        # Two-commit progression log & release history
-└── README.md           # Project overview & latest release documentation
-```
-
----
-
-## Getting Started (How to Run)
-
-### Prerequisites
-- Flutter SDK (latest stable)
-- Android Studio / Android SDK & JDK (for Android builds)
-- Git
-
-### Run Locally
-```bash
-# 1. Clone the repository
-git clone <your-repo-url>
-cd <repo-folder>
-
-# 2. Install Flutter dependencies
+```powershell
+# Run in Chrome (quick preview)
 cd Source-Code
 flutter pub get
+flutter run -d chrome --web-port=8080
 
-# 3. Run the app
+# Run on a connected Android device
 flutter run
+
+# Build release APK and AAB (from repository root)
+.\setup\build_release.ps1
 ```
 
-### Build Release APK
-```bash
-cd Source-Code
-flutter build apk --release
-```
-Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-release.apk` into `apk/<AppName>.apk`.
+See [apk/README.md](apk/README.md) for ADB install, sideloading, and Google Play Console upload steps.
 
 ---
 
-## Testing & Verification
+## Testing Results
 
-| Check | Command | Result |
-|---|---|---|
-| Static Analysis | `flutter analyze` | `<PASS / Notes>` |
-| Unit & Widget Tests | `flutter test` | `<PASS / X tests passed>` |
-| Release Build | `flutter build apk --release` | `<PASS / File size>` |
-| Device / Emulator Test | `flutter run` | `<Device model & notes>` |
+- **Test Suite**: 13 test files written under `Source-Code/test/` covering models, offline storage & error handling, bookmarks, search & filters, quiz bank validation, quiz scoring & results, XP/streaks/badges, reference screen, settings screen, responsive layouts & accessibility, branding/identity, and end-to-end flows.
+- **Static Offline Scan**: **0 network calls** found in `Source-Code/lib/`.
+- **Execution Status**: `flutter analyze` and `flutter test` could **not** be executed in this shell because `flutter` is not recognized on `PATH`.
+- **Full Checkpoint Verification**: See [FINAL_REPORT.md](FINAL_REPORT.md) and [VERIFICATION.md](VERIFICATION.md).
 
 ---
 
-## Limitations & Future Scope
+## Disclaimer
 
-- **Current Limitations:** `<e.g., Local demo data only; no live cloud backend or push notifications yet.>`
-- **Future Enhancements:** `<e.g., Cloud sync, authentication, real-time notifications, analytics.>`
-
----
-
-## Changelog
-
-Every milestone is tracked using a two-commit progression workflow.  
-View the full history in [CHANGELOG.md](CHANGELOG.md).
+Workora is for **general educational purposes only** and does not constitute legal advice. Employment laws vary by jurisdiction; consult a qualified attorney or labor agency for specific guidance.
