@@ -62,88 +62,114 @@ class HomeScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
 
-            // XP Points & Daily Streak row
-            Row(
-              children: [
-                Expanded(
-                  child: WorkoraCard(
-                    key: const Key('home_xp_card'),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.bolt_rounded,
-                              color: theme.colorScheme.primary,
-                              size: 22,
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
+            // XP Points & Daily Streak row (stacks on narrow mobile screens to avoid overflow)
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final xpCard = WorkoraCard(
+                  key: const Key('home_xp_card'),
+                  semanticLabel:
+                      'Level ${progress.level}, ${progress.xpPoints} XP',
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.bolt_rounded,
+                            color: theme.colorScheme.primary,
+                            size: 22,
+                          ),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
                               'Level ${progress.level}',
+                              overflow: TextOverflow.ellipsis,
                               style: theme.textTheme.labelLarge?.copyWith(
                                 color: theme.colorScheme.primary,
                               ),
                             ),
-                          ],
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          '${progress.xpPoints} XP',
-                          style: theme.textTheme.headlineMedium,
-                        ),
-                        const SizedBox(height: 8),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
-                          child: LinearProgressIndicator(
-                            value: progress.levelProgress,
-                            minHeight: 6,
                           ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        '${progress.xpPoints} XP',
+                        style: theme.textTheme.headlineMedium,
+                      ),
+                      const SizedBox(height: 8),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: LinearProgressIndicator(
+                          value: progress.levelProgress,
+                          minHeight: 6,
+                          semanticsLabel: 'Level progress',
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: WorkoraCard(
-                    key: const Key('home_streak_card'),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.local_fire_department_rounded,
-                              color: Colors.deepOrange,
-                              size: 22,
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
+                );
+
+                final streakCard = WorkoraCard(
+                  key: const Key('home_streak_card'),
+                  semanticLabel:
+                      'Daily streak ${progress.currentStreak} days, best ${progress.longestStreak} days',
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.local_fire_department_rounded,
+                            color: Colors.deepOrange,
+                            size: 22,
+                          ),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
                               'Daily Streak',
+                              overflow: TextOverflow.ellipsis,
                               style: theme.textTheme.labelLarge?.copyWith(
                                 color: Colors.deepOrange,
                               ),
                             ),
-                          ],
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          '${progress.currentStreak} day${progress.currentStreak == 1 ? '' : 's'}',
-                          style: theme.textTheme.headlineMedium,
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Best: ${progress.longestStreak} day${progress.longestStreak == 1 ? '' : 's'}',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
                           ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        '${progress.currentStreak} day${progress.currentStreak == 1 ? '' : 's'}',
+                        style: theme.textTheme.headlineMedium,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Best: ${progress.longestStreak} day${progress.longestStreak == 1 ? '' : 's'}',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                ),
-              ],
+                );
+
+                if (constraints.maxWidth < 360) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      xpCard,
+                      const SizedBox(height: 12),
+                      streakCard,
+                    ],
+                  );
+                }
+
+                return Row(
+                  children: [
+                    Expanded(child: xpCard),
+                    const SizedBox(width: 12),
+                    Expanded(child: streakCard),
+                  ],
+                );
+              },
             ),
             const SizedBox(height: 16),
 
@@ -156,7 +182,14 @@ class HomeScreen extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('Learning Progress', style: theme.textTheme.titleMedium),
+                      Flexible(
+                        child: Text(
+                          'Learning Progress',
+                          style: theme.textTheme.titleMedium,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
                       Text(
                         '$completed / $totalTopics topics',
                         style: theme.textTheme.labelLarge?.copyWith(
@@ -171,6 +204,7 @@ class HomeScreen extends StatelessWidget {
                     child: LinearProgressIndicator(
                       value: progressRatio,
                       minHeight: 8,
+                      semanticsLabel: 'Learning progress',
                     ),
                   ),
                   const SizedBox(height: 8),

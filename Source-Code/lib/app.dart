@@ -8,6 +8,7 @@ import 'screens/reference_screen.dart';
 import 'screens/settings_screen.dart';
 import 'services/offline_storage_repository.dart';
 import 'theme/app_theme.dart';
+import 'widgets/workora_components.dart';
 
 class WorkoraApp extends StatefulWidget {
   const WorkoraApp({super.key});
@@ -169,6 +170,29 @@ class _WorkoraShellState extends State<_WorkoraShell> {
     ),
   ];
 
+  static const _railDestinations = <NavigationRailDestination>[
+    NavigationRailDestination(
+      icon: Icon(Icons.home_outlined),
+      selectedIcon: Icon(Icons.home),
+      label: Text('Home'),
+    ),
+    NavigationRailDestination(
+      icon: Icon(Icons.menu_book_outlined),
+      selectedIcon: Icon(Icons.menu_book),
+      label: Text('Learn'),
+    ),
+    NavigationRailDestination(
+      icon: Icon(Icons.quiz_outlined),
+      selectedIcon: Icon(Icons.quiz),
+      label: Text('Quiz'),
+    ),
+    NavigationRailDestination(
+      icon: Icon(Icons.gavel_outlined),
+      selectedIcon: Icon(Icons.gavel),
+      label: Text('Reference'),
+    ),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final pages = [
@@ -195,37 +219,74 @@ class _WorkoraShellState extends State<_WorkoraShell> {
       ),
     ];
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(_titles[_selectedIndex]),
-        actions: [
-          IconButton(
-            key: const Key('open_settings_button'),
-            tooltip: 'Settings',
-            icon: const Icon(Icons.settings_outlined),
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => SettingsScreen(
-                    settings: widget.settings,
-                    onSettingsChanged: widget.onSettingsChanged,
-                    onResetLocalData: widget.onResetLocalData,
-                  ),
-                ),
-              );
-            },
-          ),
-        ],
-      ),
-      body: IndexedStack(
+    final indexedBody = AnimatedSwitcher(
+      duration: const Duration(milliseconds: 220),
+      switchInCurve: Curves.easeOutCubic,
+      child: IndexedStack(
+        key: ValueKey<int>(_selectedIndex),
         index: _selectedIndex,
         children: pages,
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex,
-        onDestinationSelected: (index) => setState(() => _selectedIndex = index),
-        destinations: _destinations,
-      ),
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final useRail =
+            constraints.maxWidth >= WorkoraBreakpoints.navigationRailMin;
+        final extendedRail = constraints.maxWidth >= WorkoraBreakpoints.webMin;
+
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(_titles[_selectedIndex]),
+            actions: [
+              IconButton(
+                key: const Key('open_settings_button'),
+                tooltip: 'Settings',
+                icon: const Icon(Icons.settings_outlined),
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => SettingsScreen(
+                        settings: widget.settings,
+                        onSettingsChanged: widget.onSettingsChanged,
+                        onResetLocalData: widget.onResetLocalData,
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+          body: useRail
+              ? Row(
+                  children: [
+                    NavigationRail(
+                      key: const Key('adaptive_navigation_rail'),
+                      selectedIndex: _selectedIndex,
+                      extended: extendedRail,
+                      onDestinationSelected: (index) =>
+                          setState(() => _selectedIndex = index),
+                      labelType: extendedRail
+                          ? NavigationRailLabelType.none
+                          : NavigationRailLabelType.all,
+                      destinations: _railDestinations,
+                    ),
+                    const VerticalDivider(width: 1),
+                    Expanded(child: indexedBody),
+                  ],
+                )
+              : indexedBody,
+          bottomNavigationBar: useRail
+              ? null
+              : NavigationBar(
+                  key: const Key('adaptive_navigation_bar'),
+                  selectedIndex: _selectedIndex,
+                  onDestinationSelected: (index) =>
+                      setState(() => _selectedIndex = index),
+                  destinations: _destinations,
+                ),
+        );
+      },
     );
   }
 }
