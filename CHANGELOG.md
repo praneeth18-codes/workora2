@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [659ab2e] - 2026-12-31 12:28:00 IST
+
+- **Progression**: `9e2fa71` --> `128ead8` --> `89f5467` --> `659ab2e`
+- **Old Commit Hash**: `9e2fa71`
+- **New Commit Hash**: `659ab2e`
+- **Timestamp (IST)**: `2026-12-31 12:28:00 IST`
+- **Commit Message**: `chore(release): add PowerShell helper script for Workora APK and AAB builds`
+
+### Progression Summary
+Commit `89f5467` updated `apk/README.md` with Workora `1.0.0` (`com.example.workora`) APK/AAB build commands, ADB installation instructions, sideloading steps, and Play Console upload guidance.
+Commit `659ab2e` added `setup/build_release.ps1` to automate `flutter analyze`, `flutter test`, `flutter build apk --release`, `flutter build appbundle --release`, copy artifacts to `apk/workora-1.0.0.apk` and `apk/workora-1.0.0.aab`, and print actual sizes.
+No `.apk` or `.aab` binaries were generated or fabricated because `flutter` is not recognized on PATH in this shell.
+
+### Keylogger Report
+The newest session log in `setup/keylogger/Windows/logs/` is `2026-12-31__12-00-00.log` (2,307 bytes, updated at 12:26:47 IST).
+It grew from 1,987 bytes to 2,307 bytes while requesting the release APK/AAB build and installation instructions.
+Raw `.log` files remain untracked and excluded from the commit.
+Both `apk/workora-1.0.0.apk` and `apk/workora-1.0.0.aab` remain pending a local machine shell with `flutter` on PATH.
+
+---
+
 ## [9e2fa71] - 2026-12-31 12:23:00 IST
 
 - **Progression**: `1e3c7c5` --> `d6c9ba7` --> `f701521` --> `9e2fa71`
