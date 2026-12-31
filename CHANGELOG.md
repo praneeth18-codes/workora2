@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [6056cd9] - 2026-12-31 12:06:00 IST
+
+- **Progression**: `b266220` --> `10b724f` --> `4f984e7` --> `2d11143` --> `6056cd9`
+- **Old Commit Hash**: `b266220`
+- **New Commit Hash**: `6056cd9`
+- **Timestamp (IST)**: `2026-12-31 12:06:00 IST`
+- **Commit Message**: `test(settings): add widget and persistence tests for SettingsScreen`
+
+### Progression Summary
+Commit `4f984e7` extended `AppSettings` with `dailyGoalTopics` and `notificationsEnabled` and created `SettingsScreen` with Light/Dark/System theme selector, font size slider, daily learning goal chips, notifications toggle, and local data reset confirmation.
+Commit `2d11143` lifted offline state into `WorkoraApp` (`app.dart`) so theme mode and font scaling apply live across the app, added a Settings button to the AppBar, and wired local data reset.
+Commit `6056cd9` added widget and offline persistence tests in `settings_screen_test.dart`.
+
+### Keylogger Report
+The newest session log in `setup/keylogger/Windows/logs/` is `2026-12-31__12-00-00.log` (417 bytes, updated at 12:04:28 IST).
+It grew from 104 bytes to 417 bytes while requesting the 3-commit Workora Settings upgrade.
+Raw `.log` files remain untracked and excluded from the commit.
+`flutter test` was not run because `flutter` is unavailable on PATH in this shell.
+
+---
+
 ## [b266220] - 2026-12-31 12:02:00 IST
 
 - **Progression**: `0e1bc5e` --> `bdf6d7b` --> `a1429d5` --> `065a43d` --> `b266220`
