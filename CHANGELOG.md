@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [8efaa8b] - 2026-12-31 11:30:00 IST
+
+- **Progression**: `ce20ac3` --> `c4d6ebd` --> `8efaa8b`
+- **Old Commit Hash**: `ce20ac3`
+- **New Commit Hash**: `8efaa8b`
+- **Timestamp (IST)**: `2026-12-31 11:30:00 IST`
+- **Commit Message**: `feat(storage): add offline storage repository for bookmarks, settings, and learning progress with error handling and tests`
+
+### Progression Summary
+Added `AppSettings` and `LearningProgress` models with safe JSON serialization and exported them in `workora_models.dart`.
+Implemented `OfflineStorageRepository` using `shared_preferences` to manage bookmarks, settings, and learning progress completely offline.
+Added graceful error handling with `lastError` tracking, safe defaults on corrupt/failing storage, and helper methods (`toggleBookmark`, `markTopicCompleted`, `recordQuizScore`, `clearAll`).
+Wired the repository into `app.dart` and added read/write and error-handling unit tests in `offline_storage_repository_test.dart`.
+
+### Keylogger Report
+The newest session log in `setup/keylogger/Windows/logs/` is `2026-12-31__11-00-15.log` (1,735 bytes, updated at 11:29:48 IST).
+It grew from 1,103 bytes during the previous commit to 1,735 bytes while requesting and approving the offline storage repository step.
+Raw `.log` files remain untracked and excluded from the commit.
+`flutter test` was not run because `flutter` is not available on PATH in this shell.
+
+---
+
 ## [ce20ac3] - 2026-12-31 11:24:00 IST
 
 - **Progression**: `a95a8d8` --> `ce20ac3`
