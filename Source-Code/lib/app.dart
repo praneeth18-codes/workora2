@@ -1,49 +1,168 @@
-import 'package:material_ui/material_ui.dart';
-
-import 'screens/calculator_screen.dart';
-import 'screens/dashboard_screen.dart';
-import 'screens/guide_screen.dart';
-import 'screens/history_screen.dart';
+import 'package:flutter/material.dart';
+import 'screens/home_screen.dart';
+import 'screens/learn_screen.dart';
+import 'services/bookmark_storage_service.dart';
 import 'theme/app_theme.dart';
+import 'widgets/workora_components.dart';
 
-class RainWaterApp extends StatefulWidget {
-  const RainWaterApp({super.key});
-
-  @override
-  State<RainWaterApp> createState() => _RainWaterAppState();
-}
-
-class _RainWaterAppState extends State<RainWaterApp> {
-  final ThemeMode _themeMode = ThemeMode.system;
-  int _selectedIndex = 0;
+class WorkoraApp extends StatelessWidget {
+  const WorkoraApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final destinations = <Widget>[
-      DashboardScreen(onCalculate: () => setState(() => _selectedIndex = 1)),
-      const CalculatorScreen(),
-      const HistoryScreen(),
-      const GuideScreen(),
+    return MaterialApp(
+      title: 'Workora',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.darkTheme,
+      themeMode: ThemeMode.system,
+      home: const _WorkoraShell(),
+    );
+  }
+}
+
+class _WorkoraShell extends StatefulWidget {
+  const _WorkoraShell();
+
+  @override
+  State<_WorkoraShell> createState() => _WorkoraShellState();
+}
+
+class _WorkoraShellState extends State<_WorkoraShell> {
+  final BookmarkStorageService _bookmarkService = BookmarkStorageService();
+  int _selectedIndex = 0;
+  Set<String> _savedTopicIds = <String>{};
+
+  @override
+  void initState() {
+    super.initState();
+    _loadBookmarks();
+  }
+
+  Future<void> _loadBookmarks() async {
+    final ids = await _bookmarkService.loadSavedTopicIds();
+    if (!mounted) return;
+    setState(() => _savedTopicIds = ids);
+  }
+
+  Future<void> _toggleBookmark(String topicId) async {
+    final updated = Set<String>.from(_savedTopicIds);
+    if (updated.contains(topicId)) {
+      updated.remove(topicId);
+    } else {
+      updated.add(topicId);
+    }
+    setState(() => _savedTopicIds = updated);
+    await _bookmarkService.saveTopicIds(updated);
+  }
+
+  static const _titles = <String>[
+    'Home',
+    'Learn',
+    'Quiz',
+    'Reference',
+  ];
+
+  static const _destinations = <NavigationDestination>[
+    NavigationDestination(
+      icon: Icon(Icons.home_outlined),
+      selectedIcon: Icon(Icons.home),
+      label: 'Home',
+    ),
+    NavigationDestination(
+      icon: Icon(Icons.menu_book_outlined),
+      selectedIcon: Icon(Icons.menu_book),
+      label: 'Learn',
+    ),
+    NavigationDestination(
+      icon: Icon(Icons.quiz_outlined),
+      selectedIcon: Icon(Icons.quiz),
+      label: 'Quiz',
+    ),
+    NavigationDestination(
+      icon: Icon(Icons.gavel_outlined),
+      selectedIcon: Icon(Icons.gavel),
+      label: 'Reference',
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final pages = [
+      HomeScreen(
+        key: const PageStorageKey('home_tab'),
+        onNavigateTab: (index) => setState(() => _selectedIndex = index),
+        savedTopicIds: _savedTopicIds,
+        onToggleBookmark: _toggleBookmark,
+      ),
+      LearnScreen(
+        key: const PageStorageKey('learn_tab'),
+        savedTopicIds: _savedTopicIds,
+        onToggleBookmark: _toggleBookmark,
+      ),
+      const _TabPlaceholder(
+        key: PageStorageKey('quiz_tab'),
+        title: 'Knowledge Quizzes',
+        subtitle: 'Test your understanding with instant feedback and explanations.',
+        icon: Icons.quiz_rounded,
+      ),
+      const _TabPlaceholder(
+        key: PageStorageKey('reference_tab'),
+        title: 'Legal & Policy References',
+        subtitle: 'Quick offline access to labor law summaries and key terms.',
+        icon: Icons.gavel_rounded,
+      ),
     ];
 
-    return MaterialApp(
-      title: 'RainWater Calculator',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: _themeMode,
-      home: Scaffold(
-        body: IndexedStack(index: _selectedIndex, children: destinations),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _selectedIndex,
-          onDestinationSelected: (index) => setState(() => _selectedIndex = index),
-          destinations: const [
-            NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
-            NavigationDestination(icon: Icon(Icons.calculate_outlined), selectedIcon: Icon(Icons.calculate), label: 'Calculate'),
-            NavigationDestination(icon: Icon(Icons.history_outlined), selectedIcon: Icon(Icons.history), label: 'History'),
-            NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'Guide'),
-          ],
-        ),
+    return Scaffold(
+      appBar: AppBar(title: Text(_titles[_selectedIndex])),
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: pages,
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: (index) => setState(() => _selectedIndex = index),
+        destinations: _destinations,
+      ),
+    );
+  }
+}
+
+class _TabPlaceholder extends StatelessWidget {
+  const _TabPlaceholder({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+  });
+
+  final String title;
+  final String subtitle;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return WorkoraPageLayout(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          WorkoraCard(
+            child: Row(
+              children: [
+                Icon(icon, size: 36, color: theme.colorScheme.primary),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: WorkoraSectionHeader(
+                    title: title,
+                    subtitle: subtitle,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
