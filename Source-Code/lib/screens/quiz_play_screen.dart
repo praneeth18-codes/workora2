@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/quiz_question.dart';
 import '../models/quiz_result.dart';
 import '../widgets/workora_components.dart';
+import 'quiz_results_screen.dart';
 
 /// Interactive multiple-choice quiz runner with progress indicator,
 /// required answer selection before submission, instant feedback, and summary.
@@ -29,6 +30,13 @@ class _QuizPlayScreenState extends State<QuizPlayScreen> {
   bool _submitted = false;
   int _correctCount = 0;
   bool _finished = false;
+  late List<int?> _selectedAnswers;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedAnswers = List<int?>.filled(widget.questions.length, null);
+  }
 
   void _selectOption(int index) {
     if (_submitted) return;
@@ -40,6 +48,7 @@ class _QuizPlayScreenState extends State<QuizPlayScreen> {
     final question = widget.questions[_currentIndex];
     final isCorrect = question.isCorrect(_selectedOptionIndex!);
     setState(() {
+      _selectedAnswers[_currentIndex] = _selectedOptionIndex;
       _submitted = true;
       if (isCorrect) _correctCount++;
     });
@@ -53,7 +62,12 @@ class _QuizPlayScreenState extends State<QuizPlayScreen> {
         _submitted = false;
       });
     } else {
-      widget.onQuizCompleted?.call(widget.topicId, _correctCount);
+      final score = QuizResultsScreen.calculateScore(
+        widget.questions,
+        _selectedAnswers,
+      );
+      _correctCount = score;
+      widget.onQuizCompleted?.call(widget.topicId, score);
       setState(() => _finished = true);
     }
   }
@@ -65,6 +79,7 @@ class _QuizPlayScreenState extends State<QuizPlayScreen> {
       _submitted = false;
       _correctCount = 0;
       _finished = false;
+      _selectedAnswers = List<int?>.filled(widget.questions.length, null);
     });
   }
 
@@ -79,58 +94,12 @@ class _QuizPlayScreenState extends State<QuizPlayScreen> {
         totalQuestions: widget.questions.length,
         completedAt: DateTime.now(),
       );
-      return Scaffold(
-        appBar: AppBar(title: Text(widget.title)),
-        body: SingleChildScrollView(
-          child: WorkoraPageLayout(
-            child: WorkoraCard(
-              key: const Key('quiz_summary_card'),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Icon(
-                    result.passed
-                        ? Icons.emoji_events_rounded
-                        : Icons.menu_book_rounded,
-                    size: 56,
-                    color: result.passed
-                        ? theme.colorScheme.primary
-                        : theme.colorScheme.secondary,
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    result.passed ? 'Great job!' : 'Keep practicing',
-                    style: theme.textTheme.headlineMedium,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'You scored ${result.correctCount} out of ${result.totalQuestions} (${result.percentage.round()}%)',
-                    style: theme.textTheme.titleMedium,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 20),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      OutlinedButton.icon(
-                        key: const Key('retake_quiz_button'),
-                        onPressed: _retakeQuiz,
-                        icon: const Icon(Icons.replay_rounded),
-                        label: const Text('Retake'),
-                      ),
-                      const SizedBox(width: 12),
-                      WorkoraPrimaryButton(
-                        label: 'Done',
-                        icon: Icons.check_rounded,
-                        onPressed: () => Navigator.of(context).pop(),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
+      return QuizResultsScreen(
+        title: widget.title,
+        result: result,
+        questions: widget.questions,
+        selectedAnswers: _selectedAnswers,
+        onRetry: _retakeQuiz,
       );
     }
 
