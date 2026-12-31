@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'models/learning_progress.dart';
 import 'screens/home_screen.dart';
 import 'screens/learn_screen.dart';
-import 'services/bookmark_storage_service.dart';
+import 'services/offline_storage_repository.dart';
 import 'theme/app_theme.dart';
 import 'widgets/workora_components.dart';
 
@@ -29,20 +30,25 @@ class _WorkoraShell extends StatefulWidget {
 }
 
 class _WorkoraShellState extends State<_WorkoraShell> {
-  final BookmarkStorageService _bookmarkService = BookmarkStorageService();
+  final OfflineStorageRepository _storage = OfflineStorageRepository();
   int _selectedIndex = 0;
   Set<String> _savedTopicIds = <String>{};
+  LearningProgress _progress = const LearningProgress();
 
   @override
   void initState() {
     super.initState();
-    _loadBookmarks();
+    _loadOfflineState();
   }
 
-  Future<void> _loadBookmarks() async {
-    final ids = await _bookmarkService.loadSavedTopicIds();
+  Future<void> _loadOfflineState() async {
+    final ids = await _storage.loadBookmarks();
+    final progress = await _storage.loadLearningProgress();
     if (!mounted) return;
-    setState(() => _savedTopicIds = ids);
+    setState(() {
+      _savedTopicIds = ids;
+      _progress = progress;
+    });
   }
 
   Future<void> _toggleBookmark(String topicId) async {
@@ -53,7 +59,7 @@ class _WorkoraShellState extends State<_WorkoraShell> {
       updated.add(topicId);
     }
     setState(() => _savedTopicIds = updated);
-    await _bookmarkService.saveTopicIds(updated);
+    await _storage.saveBookmarks(updated);
   }
 
   static const _titles = <String>[
@@ -92,6 +98,7 @@ class _WorkoraShellState extends State<_WorkoraShell> {
       HomeScreen(
         key: const PageStorageKey('home_tab'),
         onNavigateTab: (index) => setState(() => _selectedIndex = index),
+        completedTopicsCount: _progress.completedTopicIds.length,
         savedTopicIds: _savedTopicIds,
         onToggleBookmark: _toggleBookmark,
       ),
