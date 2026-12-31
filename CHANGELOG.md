@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [9e2fa71] - 2026-12-31 12:23:00 IST
+
+- **Progression**: `1e3c7c5` --> `d6c9ba7` --> `f701521` --> `9e2fa71`
+- **Old Commit Hash**: `1e3c7c5`
+- **New Commit Hash**: `9e2fa71`
+- **Timestamp (IST)**: `2026-12-31 12:23:00 IST`
+- **Commit Message**: `docs(screenshots): document 6 Workora screenshot targets and capture commands`
+
+### Progression Summary
+Commit `f701521` added `VERIFICATION.md` confirming zero network/HTTP calls exist in `Source-Code/lib/` and honestly recording that all 6 Chrome screenshots could not be captured (`screenshot not captured`) because `flutter` is not recognized on PATH in this shell.
+Commit `9e2fa71` updated `assets/README.md` with the 6 target Workora screenshot filenames (`01-home.png` through `06-settings.png`), branding asset reference, and PowerShell Chrome capture commands.
+No screenshots were fabricated or copied from older template images.
+
+### Keylogger Report
+The newest session log in `setup/keylogger/Windows/logs/` is `2026-12-31__12-00-00.log` (1,987 bytes, updated at 12:22:04 IST).
+It grew from 1,610 bytes to 1,987 bytes while requesting the Chrome run, offline verification, and 6 screenshots.
+Raw `.log` files remain untracked and excluded from the commit.
+`flutter run -d chrome --web-port=8080` could not be executed because `flutter` is unavailable on PATH.
+
+---
+
 ## [1e3c7c5] - 2026-12-31 12:19:00 IST
 
 - **Progression**: `98f3670` --> `1b6c076` --> `b933183` --> `6e654d5` --> `1e3c7c5`
