@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 /// Material 3 light and dark themes for Workora.
-/// Uses a high-contrast civic blue seed color and accessible typography.
+/// Uses a high-contrast civic blue seed color, readable typography,
+/// and accessible minimum touch targets (48dp) for mobile, tablet, and web.
 class AppTheme {
   AppTheme._();
 
@@ -37,22 +38,38 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
+      visualDensity: VisualDensity.standard,
       textTheme: baseText.copyWith(
         headlineMedium: baseText.headlineMedium?.copyWith(
           fontWeight: FontWeight.w700,
           letterSpacing: -0.25,
+          height: 1.25,
         ),
         titleLarge: baseText.titleLarge?.copyWith(
           fontWeight: FontWeight.w600,
+          height: 1.3,
         ),
         titleMedium: baseText.titleMedium?.copyWith(
           fontWeight: FontWeight.w600,
+          height: 1.35,
         ),
         bodyLarge: baseText.bodyLarge?.copyWith(
-          height: 1.5,
+          fontSize: 16,
+          height: 1.55,
+          letterSpacing: 0.15,
         ),
         bodyMedium: baseText.bodyMedium?.copyWith(
+          fontSize: 14,
+          height: 1.5,
+          letterSpacing: 0.15,
+        ),
+        bodySmall: baseText.bodySmall?.copyWith(
+          fontSize: 12.5,
           height: 1.45,
+        ),
+        labelLarge: baseText.labelLarge?.copyWith(
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.1,
         ),
       ),
       appBarTheme: AppBarTheme(
@@ -88,10 +105,23 @@ class AppTheme {
           ),
         ),
       ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          minimumSize: const Size(48, 48),
+        ),
+      ),
       navigationBarTheme: NavigationBarThemeData(
         height: 72,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         indicatorColor: colorScheme.primaryContainer,
+      ),
+      navigationRailTheme: NavigationRailThemeData(
+        indicatorColor: colorScheme.primaryContainer,
+        selectedIconTheme: IconThemeData(color: colorScheme.onPrimaryContainer),
+        selectedLabelTextStyle: baseText.labelLarge?.copyWith(
+          color: colorScheme.primary,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }

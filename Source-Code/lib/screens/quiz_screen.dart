@@ -67,14 +67,22 @@ class QuizScreen extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('Full Rights Review', style: theme.textTheme.titleMedium),
-                      if (allBest != null)
+                      Flexible(
+                        child: Text(
+                          'Full Rights Review',
+                          style: theme.textTheme.titleMedium,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      if (allBest != null) ...[
+                        const SizedBox(width: 8),
                         Text(
                           'Best: $allBest/${allQuestions.length}',
                           style: theme.textTheme.labelLarge?.copyWith(
                             color: theme.colorScheme.primary,
                           ),
                         ),
+                      ],
                     ],
                   ),
                   const SizedBox(height: 6),
