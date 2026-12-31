@@ -1,13 +1,23 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:rainwater_calculator/app.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:workora/app.dart';
 
 void main() {
-  testWidgets('App shell renders navigation', (tester) async {
-    await tester.pumpWidget(const RainWaterApp());
-    expect(find.text('RainWater'), findsOneWidget);
-    expect(find.text('Calculate'), findsOneWidget);
-    expect(find.text('History'), findsOneWidget);
-    expect(find.text('Guide'), findsOneWidget);
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  testWidgets('WorkoraApp shell renders all 4 navigation destinations',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const WorkoraApp());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Home'), findsWidgets);
+    expect(find.text('Learn'), findsWidgets);
+    expect(find.text('Quiz'), findsWidgets);
+    expect(find.text('Reference'), findsWidgets);
+    expect(find.text('Welcome to Workora'), findsOneWidget);
+    expect(find.byKey(const Key('open_settings_button')), findsOneWidget);
   });
 }
