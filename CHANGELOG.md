@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [04878f0] - 2026-12-31 11:38:30 IST
+
+- **Progression**: `e2b055b` --> `2e3982b` --> `04878f0`
+- **Old Commit Hash**: `e2b055b`
+- **New Commit Hash**: `04878f0`
+- **Timestamp (IST)**: `2026-12-31 11:38:30 IST`
+- **Commit Message**: `feat(quiz): build QuizScreen and QuizPlayScreen with progress, validation, and feedback`
+
+### Progression Summary
+Added `QuizScreen` listing an all-topics review quiz and individual topic quizzes with question counts and saved best scores.
+Added `QuizPlayScreen` with progress indicators, accessible option selection, disabled submission until an answer is chosen, instant feedback with explanations, and a results summary with retake support.
+Wired `QuizScreen` into `app.dart` so completed quiz scores persist offline via `OfflineStorageRepository.recordQuizScore`.
+Screenshot not captured because `flutter` is not recognized on PATH in this shell.
+
+### Keylogger Report
+The newest session log in `setup/keylogger/Windows/logs/` is `2026-12-31__11-00-15.log` (2,306 bytes, updated at 11:37:46 IST).
+It grew from 2,014 bytes to 2,306 bytes during the request to build, commit, and push the quiz screen.
+Raw `.log` files remain untracked and excluded from the commit.
+`flutter analyze` and screenshot capture could not be run because `flutter` is unavailable on PATH.
+
+---
+
 ## [e2b055b] - 2026-12-31 11:34:30 IST
 
 - **Progression**: `8efaa8b` --> `6fdeefd` --> `e2b055b`
