@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [0e1bc5e] - 2026-12-31 11:53:30 IST
+
+- **Progression**: `905e2e7` --> `0db61a6` --> `0e1bc5e`
+- **Old Commit Hash**: `905e2e7`
+- **New Commit Hash**: `0e1bc5e`
+- **Timestamp (IST)**: `2026-12-31 11:53:30 IST`
+- **Commit Message**: `feat(progress): add XP points, achievement badges, daily streaks, and Home dashboard stats`
+
+### Progression Summary
+Added `AchievementBadge` and `WorkoraBadges` catalog (`First Step`, `Quiz Starter`, `3-Day Streak`, `Rights Explorer`).
+Extended `LearningProgress` with `xpPoints`, `currentStreak`, `longestStreak`, `lastActiveDate`, `earnedBadgeIds`, `level`, and `levelProgress`.
+Updated `OfflineStorageRepository` to award XP, maintain daily streaks, and unlock achievement badges automatically on topic completion and quiz completion.
+Updated `HomeScreen` to display XP/level, daily streaks, learning progress, and badges, and added unit/widget tests in `gamification_test.dart`.
+
+### Keylogger Report
+The newest session log in `setup/keylogger/Windows/logs/` is `2026-12-31__11-00-15.log` (2,750 bytes, updated at 11:52:57 IST).
+It grew from 2,545 bytes to 2,750 bytes while requesting and committing the XP, badges, and daily streak features.
+Raw `.log` files remain untracked and excluded from the commit.
+`flutter test` was not run because `flutter` is unavailable on PATH in this shell.
+
+---
+
 ## [905e2e7] - 2026-12-31 11:42:00 IST
 
 - **Progression**: `04878f0` --> `94f9d5d` --> `905e2e7`
