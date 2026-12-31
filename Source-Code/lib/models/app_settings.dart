@@ -4,21 +4,29 @@ class AppSettings {
     this.themeMode = 'system',
     this.textScale = 1.0,
     this.disclaimerAccepted = false,
+    this.dailyGoalTopics = 2,
+    this.notificationsEnabled = true,
   });
 
   final String themeMode;
   final double textScale;
   final bool disclaimerAccepted;
+  final int dailyGoalTopics;
+  final bool notificationsEnabled;
 
   AppSettings copyWith({
     String? themeMode,
     double? textScale,
     bool? disclaimerAccepted,
+    int? dailyGoalTopics,
+    bool? notificationsEnabled,
   }) {
     return AppSettings(
       themeMode: themeMode ?? this.themeMode,
       textScale: textScale ?? this.textScale,
       disclaimerAccepted: disclaimerAccepted ?? this.disclaimerAccepted,
+      dailyGoalTopics: dailyGoalTopics ?? this.dailyGoalTopics,
+      notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
     );
   }
 
@@ -26,6 +34,8 @@ class AppSettings {
         'themeMode': themeMode,
         'textScale': textScale,
         'disclaimerAccepted': disclaimerAccepted,
+        'dailyGoalTopics': dailyGoalTopics,
+        'notificationsEnabled': notificationsEnabled,
       };
 
   factory AppSettings.fromJson(Map<String, dynamic> json) {
@@ -42,10 +52,21 @@ class AppSettings {
     final rawAccepted = json['disclaimerAccepted'];
     final accepted = rawAccepted is bool ? rawAccepted : false;
 
+    final rawGoal = json['dailyGoalTopics'];
+    final goal = rawGoal is num && rawGoal >= 1 && rawGoal <= 6
+        ? rawGoal.toInt()
+        : 2;
+
+    final rawNotifications = json['notificationsEnabled'];
+    final notifications =
+        rawNotifications is bool ? rawNotifications : true;
+
     return AppSettings(
       themeMode: mode,
       textScale: scale,
       disclaimerAccepted: accepted,
+      dailyGoalTopics: goal,
+      notificationsEnabled: notifications,
     );
   }
 
@@ -55,9 +76,17 @@ class AppSettings {
         other is AppSettings &&
             other.themeMode == themeMode &&
             other.textScale == textScale &&
-            other.disclaimerAccepted == disclaimerAccepted;
+            other.disclaimerAccepted == disclaimerAccepted &&
+            other.dailyGoalTopics == dailyGoalTopics &&
+            other.notificationsEnabled == notificationsEnabled;
   }
 
   @override
-  int get hashCode => Object.hash(themeMode, textScale, disclaimerAccepted);
+  int get hashCode => Object.hash(
+        themeMode,
+        textScale,
+        disclaimerAccepted,
+        dailyGoalTopics,
+        notificationsEnabled,
+      );
 }
