@@ -1,52 +1,38 @@
 import 'package:shared_preferences/shared_preferences.dart';
+import 'offline_storage_repository.dart';
 
-/// Persists bookmarked employee rights topic IDs locally using SharedPreferences.
+/// Persists bookmarked employee rights topic IDs locally.
+/// Delegates to [OfflineStorageRepository] for consistent error handling
+/// and a single offline storage key.
 class BookmarkStorageService {
   BookmarkStorageService({SharedPreferences? preferences})
-      : _preferences = preferences;
+      : _repository = OfflineStorageRepository(
+          preferencesProvider:
+              preferences != null ? () async => preferences : null,
+        );
 
-  static const String storageKey = 'workora_saved_topic_ids';
+  static const String storageKey = OfflineStorageRepository.bookmarksKey;
 
-  final SharedPreferences? _preferences;
+  final OfflineStorageRepository _repository;
 
-  Future<SharedPreferences> _getPrefs() async {
-    return _preferences ?? await SharedPreferences.getInstance();
-  }
+  Future<Set<String>> loadSavedTopicIds() => _repository.loadBookmarks();
 
-  Future<Set<String>> loadSavedTopicIds() async {
-    final prefs = await _getPrefs();
-    final list = prefs.getStringList(storageKey) ?? const <String>[];
-    return list.toSet();
-  }
-
-  Future<void> saveTopicIds(Set<String> ids) async {
-    final prefs = await _getPrefs();
-    final sorted = ids.toList()..sort();
-    await prefs.setStringList(storageKey, sorted);
-  }
+  Future<void> saveTopicIds(Set<String> ids) => _repository.saveBookmarks(ids);
 
   Future<Set<String>> addBookmark(String topicId) async {
-    final ids = await loadSavedTopicIds();
+    final ids = await _repository.loadBookmarks();
     ids.add(topicId);
-    await saveTopicIds(ids);
+    await _repository.saveBookmarks(ids);
     return ids;
   }
 
   Future<Set<String>> removeBookmark(String topicId) async {
-    final ids = await loadSavedTopicIds();
+    final ids = await _repository.loadBookmarks();
     ids.remove(topicId);
-    await saveTopicIds(ids);
+    await _repository.saveBookmarks(ids);
     return ids;
   }
 
-  Future<Set<String>> toggleBookmark(String topicId) async {
-    final ids = await loadSavedTopicIds();
-    if (ids.contains(topicId)) {
-      ids.remove(topicId);
-    } else {
-      ids.add(topicId);
-    }
-    await saveTopicIds(ids);
-    return ids;
-  }
+  Future<Set<String>> toggleBookmark(String topicId) =>
+      _repository.toggleBookmark(topicId);
 }
