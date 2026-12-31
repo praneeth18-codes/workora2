@@ -1,11 +1,11 @@
 {
-    "name": "rainwater_calculator",
-    "short_name": "rainwater_calculator",
+    "name": "Workora",
+    "short_name": "Workora",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#1565C0",
+    "theme_color": "#1565C0",
+    "description": "Workora - Offline employee rights learning app with explanations, examples, quizzes, and references.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
