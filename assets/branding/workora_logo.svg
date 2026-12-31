@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Workora Logo">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1565C0"/>
+      <stop offset="100%" stop-color="#0D47A1"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4DB6AC"/>
+      <stop offset="100%" stop-color="#00897B"/>
+    </linearGradient>
+  </defs>
+  <!-- Rounded app icon canvas -->
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- Protective shield silhouette -->
+  <path d="M256 76 L396 130 V248 C396 334 334 402 256 436 C178 402 116 334 116 248 V130 Z"
+        fill="#FFFFFF" fill-opacity="0.14" stroke="#FFFFFF" stroke-width="14" stroke-linejoin="round"/>
+  <!-- Stylized W + Balance Pillar monogram -->
+  <path d="M168 188 L206 322 L256 226 L306 322 L344 188"
+        fill="none" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Accent keystone dot symbolizing workplace fairness -->
+  <circle cx="256" cy="156" r="20" fill="url(#accent)"/>
+</svg>
