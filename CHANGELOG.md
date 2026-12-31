@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [2faec0b] - 2026-12-31 12:43:00 IST
+
+- **Progression**: `a014019` --> `46d4724` --> `2faec0b`
+- **Old Commit Hash**: `a014019`
+- **New Commit Hash**: `2faec0b`
+- **Timestamp (IST)**: `2026-12-31 12:43:00 IST`
+- **Commit Message**: `fix(android): reference @color/workora_primary in launch_background.xml`
+
+### Progression Summary
+Fixed the Android resource linking failure in `processReleaseResources` where raw hex `#FF1565C0` was used directly in `android:drawable`.
+Added `Source-Code/android/app/src/main/res/values/colors.xml` defining `workora_primary` (`#FF1565C0`) and updated both `launch_background.xml` and `drawable-v21/launch_background.xml` to reference `@color/workora_primary`.
+Tagged `v1.0.1` and pushed to re-trigger the GitHub Actions APK/AAB release build.
+
+### Keylogger Report
+The newest session log in `setup/keylogger/Windows/logs/` is `2026-12-31__12-00-00.log`.
+Raw `.log` files remain untracked and excluded from the commit.
+Dart compilation and icon tree-shaking already passed in the previous GitHub Actions run (`8492 bytes`).
+
+---
+
 ## [a014019] - 2026-12-31 12:35:00 IST
 
 - **Progression**: `199fdd5` --> `931286a` --> `a014019`
