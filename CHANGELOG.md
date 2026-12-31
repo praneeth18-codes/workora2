@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [905e2e7] - 2026-12-31 11:42:00 IST
+
+- **Progression**: `04878f0` --> `94f9d5d` --> `905e2e7`
+- **Old Commit Hash**: `04878f0`
+- **New Commit Hash**: `905e2e7`
+- **Timestamp (IST)**: `2026-12-31 11:42:00 IST`
+- **Commit Message**: `feat(quiz): add QuizResultsScreen with answer review, topic links, retry, and scoring tests`
+
+### Progression Summary
+Created `QuizResultsScreen` displaying the score summary, percentage, progress bar, retry/done actions, and a question-by-question answer review.
+Each reviewed item shows the user's answer (when wrong), the correct answer, the explanation, and a button to open the related `TopicDetailScreen`.
+Updated `QuizPlayScreen` to track `_selectedAnswers`, compute the score with `QuizResultsScreen.calculateScore`, and render `QuizResultsScreen` on completion.
+Added unit and widget tests in `quiz_scoring_test.dart` covering full, zero, and partial scoring plus results screen rendering and retry callbacks.
+
+### Keylogger Report
+The newest session log in `setup/keylogger/Windows/logs/` is `2026-12-31__11-00-15.log` (2,545 bytes, updated at 11:41:29 IST).
+It grew from 2,306 bytes to 2,545 bytes during the request to build, test, commit, and push the quiz results screen.
+Raw `.log` files remain untracked and excluded from the commit.
+`flutter test` was not run because `flutter` is unavailable on PATH in this shell.
+
+---
+
 ## [04878f0] - 2026-12-31 11:38:30 IST
 
 - **Progression**: `e2b055b` --> `2e3982b` --> `04878f0`
