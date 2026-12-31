@@ -1,3 +1,4 @@
+export 'achievement_badge.dart';
 export 'app_settings.dart';
 export 'learning_progress.dart';
 export 'quiz_question.dart';

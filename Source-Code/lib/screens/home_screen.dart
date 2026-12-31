@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../data/workora_seed_data.dart';
+import '../models/achievement_badge.dart';
+import '../models/learning_progress.dart';
 import '../widgets/workora_components.dart';
 import 'saved_topics_screen.dart';
 
@@ -8,12 +10,14 @@ class HomeScreen extends StatelessWidget {
     super.key,
     required this.onNavigateTab,
     this.completedTopicsCount = 0,
+    this.progress = const LearningProgress(),
     this.savedTopicIds = const <String>{},
     this.onToggleBookmark,
   });
 
   final ValueChanged<int> onNavigateTab;
   final int completedTopicsCount;
+  final LearningProgress progress;
   final Set<String> savedTopicIds;
   final ValueChanged<String>? onToggleBookmark;
 
@@ -21,8 +25,12 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final totalTopics = WorkoraSeedData.topics.length;
-    final progress = totalTopics == 0 ? 0.0 : completedTopicsCount / totalTopics;
+    final completed = progress.completedTopicIds.isNotEmpty
+        ? progress.completedTopicIds.length
+        : completedTopicsCount;
+    final progressRatio = totalTopics == 0 ? 0.0 : completed / totalTopics;
     final featured = WorkoraSeedData.topics.first;
+    final quizzesCompleted = progress.quizBestScores.length;
 
     return SingleChildScrollView(
       child: WorkoraPageLayout(
@@ -54,8 +62,94 @@ class HomeScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
 
+            // XP Points & Daily Streak row
+            Row(
+              children: [
+                Expanded(
+                  child: WorkoraCard(
+                    key: const Key('home_xp_card'),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.bolt_rounded,
+                              color: theme.colorScheme.primary,
+                              size: 22,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              'Level ${progress.level}',
+                              style: theme.textTheme.labelLarge?.copyWith(
+                                color: theme.colorScheme.primary,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          '${progress.xpPoints} XP',
+                          style: theme.textTheme.headlineMedium,
+                        ),
+                        const SizedBox(height: 8),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: LinearProgressIndicator(
+                            value: progress.levelProgress,
+                            minHeight: 6,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: WorkoraCard(
+                    key: const Key('home_streak_card'),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.local_fire_department_rounded,
+                              color: Colors.deepOrange,
+                              size: 22,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              'Daily Streak',
+                              style: theme.textTheme.labelLarge?.copyWith(
+                                color: Colors.deepOrange,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          '${progress.currentStreak} day${progress.currentStreak == 1 ? '' : 's'}',
+                          style: theme.textTheme.headlineMedium,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Best: ${progress.longestStreak} day${progress.longestStreak == 1 ? '' : 's'}',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+
             // Learning progress
             WorkoraCard(
+              key: const Key('home_progress_card'),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -64,7 +158,7 @@ class HomeScreen extends StatelessWidget {
                     children: [
                       Text('Learning Progress', style: theme.textTheme.titleMedium),
                       Text(
-                        '$completedTopicsCount / $totalTopics topics',
+                        '$completed / $totalTopics topics',
                         style: theme.textTheme.labelLarge?.copyWith(
                           color: theme.colorScheme.primary,
                         ),
@@ -75,12 +169,35 @@ class HomeScreen extends StatelessWidget {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(8),
                     child: LinearProgressIndicator(
-                      value: progress,
+                      value: progressRatio,
                       minHeight: 8,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Quizzes completed: $quizzesCompleted • Badges earned: ${progress.earnedBadgeIds.length}/${WorkoraBadges.all.length}',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ],
               ),
+            ),
+            const SizedBox(height: 16),
+
+            // Achievement Badges
+            const WorkoraSectionHeader(
+              title: 'Achievement Badges',
+              subtitle: 'Complete topics, quizzes, and streaks to unlock badges.',
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: WorkoraBadges.all.map((badge) {
+                final unlocked = progress.earnedBadgeIds.contains(badge.id);
+                return _BadgeChip(badge: badge, unlocked: unlocked);
+              }).toList(),
             ),
             const SizedBox(height: 16),
 
@@ -180,6 +297,59 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
             ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _BadgeChip extends StatelessWidget {
+  const _BadgeChip({required this.badge, required this.unlocked});
+
+  final AchievementBadge badge;
+  final bool unlocked;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Semantics(
+      label: '${badge.title}: ${unlocked ? 'Unlocked' : 'Locked'}. ${badge.description}',
+      child: Container(
+        key: Key('badge_${badge.id}'),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: unlocked
+              ? theme.colorScheme.primaryContainer
+              : theme.colorScheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: unlocked
+                ? theme.colorScheme.primary
+                : theme.colorScheme.outlineVariant,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              unlocked
+                  ? Icons.workspace_premium_rounded
+                  : Icons.lock_outline_rounded,
+              size: 18,
+              color: unlocked
+                  ? theme.colorScheme.onPrimaryContainer
+                  : theme.colorScheme.onSurfaceVariant,
+            ),
+            const SizedBox(width: 6),
+            Text(
+              badge.title,
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: unlocked
+                    ? theme.colorScheme.onPrimaryContainer
+                    : theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
           ],
         ),
       ),

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/achievement_badge.dart';
 import '../models/app_settings.dart';
 import '../models/learning_progress.dart';
 
@@ -148,26 +149,115 @@ class OfflineStorageRepository {
     }
   }
 
-  Future<LearningProgress> markTopicCompleted(String topicId) async {
+  static const int topicCompletionXp = 20;
+  static const int quizAnswerXp = 10;
+
+  static String formatDate(DateTime date) {
+    final y = date.year.toString().padLeft(4, '0');
+    final m = date.month.toString().padLeft(2, '0');
+    final d = date.day.toString().padLeft(2, '0');
+    return '$y-$m-$d';
+  }
+
+  static LearningProgress applyActivity(
+    LearningProgress current, {
+    int xpGained = 0,
+    DateTime? now,
+  }) {
+    final today = DateTime(
+      (now ?? DateTime.now()).year,
+      (now ?? DateTime.now()).month,
+      (now ?? DateTime.now()).day,
+    );
+    final todayKey = formatDate(today);
+
+    var currentStreak = current.currentStreak;
+    var longestStreak = current.longestStreak;
+
+    if (current.lastActiveDate == null) {
+      currentStreak = 1;
+    } else if (current.lastActiveDate != todayKey) {
+      final previous = DateTime.tryParse(current.lastActiveDate!);
+      if (previous != null) {
+        final prevDay = DateTime(previous.year, previous.month, previous.day);
+        final diff = today.difference(prevDay).inDays;
+        if (diff == 1) {
+          currentStreak += 1;
+        } else if (diff > 1) {
+          currentStreak = 1;
+        }
+      } else {
+        currentStreak = 1;
+      }
+    }
+
+    if (currentStreak > longestStreak) {
+      longestStreak = currentStreak;
+    }
+
+    var xp = current.xpPoints + xpGained;
+    final badges = Set<String>.from(current.earnedBadgeIds);
+
+    void unlock(String badgeId) {
+      if (badges.add(badgeId)) {
+        final badge = WorkoraBadges.byId(badgeId);
+        if (badge != null) xp += badge.xpReward;
+      }
+    }
+
+    if (current.completedTopicIds.isNotEmpty) unlock('first_topic');
+    if (current.quizBestScores.isNotEmpty) unlock('first_quiz');
+    if (currentStreak >= 3) unlock('streak_3');
+    if (current.completedTopicIds.length >= 6) unlock('explorer');
+
+    return current.copyWith(
+      xpPoints: xp,
+      currentStreak: currentStreak,
+      longestStreak: longestStreak,
+      lastActiveDate: todayKey,
+      earnedBadgeIds: badges,
+    );
+  }
+
+  Future<LearningProgress> markTopicCompleted(
+    String topicId, {
+    DateTime? now,
+  }) async {
     final current = await loadLearningProgress();
+    final isNew = !current.completedTopicIds.contains(topicId);
     final updatedCompleted = Set<String>.from(current.completedTopicIds)
       ..add(topicId);
-    final updated = current.copyWith(
+    final withTopic = current.copyWith(
       completedTopicIds: updatedCompleted,
       lastOpenedTopicId: topicId,
+    );
+    final updated = applyActivity(
+      withTopic,
+      xpGained: isNew ? topicCompletionXp : 0,
+      now: now,
     );
     await saveLearningProgress(updated);
     return updated;
   }
 
-  Future<LearningProgress> recordQuizScore(String topicId, int score) async {
+  Future<LearningProgress> recordQuizScore(
+    String topicId,
+    int score, {
+    DateTime? now,
+  }) async {
     final current = await loadLearningProgress();
     final updatedScores = Map<String, int>.from(current.quizBestScores);
     final existing = updatedScores[topicId] ?? 0;
     if (score > existing || !updatedScores.containsKey(topicId)) {
       updatedScores[topicId] = score;
     }
-    final updated = current.copyWith(quizBestScores: updatedScores);
+    final withScore = current.copyWith(quizBestScores: updatedScores);
+    final xpGain = score > 0 ? score * quizAnswerXp : 5;
+    final updated = applyActivity(
+      withScore,
+      xpGained: xpGain,
+      now: now,
+    );
     await saveLearningProgress(updated);
     return updated;
   }

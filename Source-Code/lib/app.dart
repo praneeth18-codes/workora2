@@ -106,6 +106,7 @@ class _WorkoraShellState extends State<_WorkoraShell> {
         key: const PageStorageKey('home_tab'),
         onNavigateTab: (index) => setState(() => _selectedIndex = index),
         completedTopicsCount: _progress.completedTopicIds.length,
+        progress: _progress,
         savedTopicIds: _savedTopicIds,
         onToggleBookmark: _toggleBookmark,
       ),
