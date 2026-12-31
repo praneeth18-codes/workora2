@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [a014019] - 2026-12-31 12:35:00 IST
+
+- **Progression**: `199fdd5` --> `931286a` --> `a014019`
+- **Old Commit Hash**: `199fdd5`
+- **New Commit Hash**: `a014019`
+- **Timestamp (IST)**: `2026-12-31 12:35:00 IST`
+- **Commit Message**: `ci(release): add GitHub Actions workflow to build and release Workora APK and AAB`
+
+### Progression Summary
+Added `.github/workflows/release-apk.yml` using Java 17, `subosito/flutter-action@v2`, and `softprops/action-gh-release@v2` to build `workora-1.0.0.apk` and `workora-1.0.0.aab` on GitHub Actions and publish them as a GitHub Release on `v*` tags (or via manual `workflow_dispatch`).
+Tagged `v1.0.0` and pushed both `main` and `v1.0.0` to trigger the cloud release build because `flutter` is not available locally on PATH in this shell.
+
+### Keylogger Report
+The newest session log in `setup/keylogger/Windows/logs/` is `2026-12-31__12-00-00.log`.
+Raw `.log` files remain untracked and excluded from the commit.
+Check GitHub Actions and Releases on `praneeth18-codes/workora2` for the generated APK and AAB binaries.
+
+---
+
 ## [199fdd5] - 2026-12-31 12:33:00 IST
 
 - **Progression**: `659ab2e` --> `b52ac77` --> `eb0f55c` --> `199fdd5`
