@@ -1,39 +1,24 @@
 import 'package:flutter/material.dart';
+import 'models/app_settings.dart';
 import 'models/learning_progress.dart';
 import 'screens/home_screen.dart';
 import 'screens/learn_screen.dart';
 import 'screens/quiz_screen.dart';
 import 'screens/reference_screen.dart';
+import 'screens/settings_screen.dart';
 import 'services/offline_storage_repository.dart';
 import 'theme/app_theme.dart';
-import 'widgets/workora_components.dart';
 
-class WorkoraApp extends StatelessWidget {
+class WorkoraApp extends StatefulWidget {
   const WorkoraApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Workora',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
-      darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.system,
-      home: const _WorkoraShell(),
-    );
-  }
+  State<WorkoraApp> createState() => _WorkoraAppState();
 }
 
-class _WorkoraShell extends StatefulWidget {
-  const _WorkoraShell();
-
-  @override
-  State<_WorkoraShell> createState() => _WorkoraShellState();
-}
-
-class _WorkoraShellState extends State<_WorkoraShell> {
+class _WorkoraAppState extends State<WorkoraApp> {
   final OfflineStorageRepository _storage = OfflineStorageRepository();
-  int _selectedIndex = 0;
+  AppSettings _settings = const AppSettings();
   Set<String> _savedTopicIds = <String>{};
   LearningProgress _progress = const LearningProgress();
 
@@ -44,13 +29,20 @@ class _WorkoraShellState extends State<_WorkoraShell> {
   }
 
   Future<void> _loadOfflineState() async {
+    final settings = await _storage.loadSettings();
     final ids = await _storage.loadBookmarks();
     final progress = await _storage.loadLearningProgress();
     if (!mounted) return;
     setState(() {
+      _settings = settings;
       _savedTopicIds = ids;
       _progress = progress;
     });
+  }
+
+  Future<void> _updateSettings(AppSettings updated) async {
+    setState(() => _settings = updated);
+    await _storage.saveSettings(updated);
   }
 
   Future<void> _toggleBookmark(String topicId) async {
@@ -69,6 +61,83 @@ class _WorkoraShellState extends State<_WorkoraShell> {
     if (!mounted) return;
     setState(() => _progress = updated);
   }
+
+  Future<void> _resetLocalData() async {
+    await _storage.clearAll();
+    if (!mounted) return;
+    setState(() {
+      _settings = const AppSettings();
+      _savedTopicIds = <String>{};
+      _progress = const LearningProgress();
+    });
+  }
+
+  ThemeMode get _themeMode {
+    switch (_settings.themeMode) {
+      case 'light':
+        return ThemeMode.light;
+      case 'dark':
+        return ThemeMode.dark;
+      default:
+        return ThemeMode.system;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Workora',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.darkTheme,
+      themeMode: _themeMode,
+      builder: (context, child) {
+        final media = MediaQuery.of(context);
+        return MediaQuery(
+          data: media.copyWith(
+            textScaler: TextScaler.linear(_settings.textScale),
+          ),
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
+      home: _WorkoraShell(
+        settings: _settings,
+        savedTopicIds: _savedTopicIds,
+        progress: _progress,
+        onSettingsChanged: _updateSettings,
+        onToggleBookmark: _toggleBookmark,
+        onQuizCompleted: _recordQuizScore,
+        onResetLocalData: _resetLocalData,
+      ),
+    );
+  }
+}
+
+class _WorkoraShell extends StatefulWidget {
+  const _WorkoraShell({
+    required this.settings,
+    required this.savedTopicIds,
+    required this.progress,
+    required this.onSettingsChanged,
+    required this.onToggleBookmark,
+    required this.onQuizCompleted,
+    required this.onResetLocalData,
+  });
+
+  final AppSettings settings;
+  final Set<String> savedTopicIds;
+  final LearningProgress progress;
+  final ValueChanged<AppSettings> onSettingsChanged;
+  final ValueChanged<String> onToggleBookmark;
+  final void Function(String topicId, int score) onQuizCompleted;
+  final Future<void> Function() onResetLocalData;
+
+  @override
+  State<_WorkoraShell> createState() => _WorkoraShellState();
+}
+
+class _WorkoraShellState extends State<_WorkoraShell> {
+  int _selectedIndex = 0;
 
   static const _titles = <String>[
     'Home',
@@ -106,20 +175,20 @@ class _WorkoraShellState extends State<_WorkoraShell> {
       HomeScreen(
         key: const PageStorageKey('home_tab'),
         onNavigateTab: (index) => setState(() => _selectedIndex = index),
-        completedTopicsCount: _progress.completedTopicIds.length,
-        progress: _progress,
-        savedTopicIds: _savedTopicIds,
-        onToggleBookmark: _toggleBookmark,
+        completedTopicsCount: widget.progress.completedTopicIds.length,
+        progress: widget.progress,
+        savedTopicIds: widget.savedTopicIds,
+        onToggleBookmark: widget.onToggleBookmark,
       ),
       LearnScreen(
         key: const PageStorageKey('learn_tab'),
-        savedTopicIds: _savedTopicIds,
-        onToggleBookmark: _toggleBookmark,
+        savedTopicIds: widget.savedTopicIds,
+        onToggleBookmark: widget.onToggleBookmark,
       ),
       QuizScreen(
         key: const PageStorageKey('quiz_tab'),
-        quizBestScores: _progress.quizBestScores,
-        onQuizCompleted: _recordQuizScore,
+        quizBestScores: widget.progress.quizBestScores,
+        onQuizCompleted: widget.onQuizCompleted,
       ),
       const ReferenceScreen(
         key: PageStorageKey('reference_tab'),
@@ -127,7 +196,27 @@ class _WorkoraShellState extends State<_WorkoraShell> {
     ];
 
     return Scaffold(
-      appBar: AppBar(title: Text(_titles[_selectedIndex])),
+      appBar: AppBar(
+        title: Text(_titles[_selectedIndex]),
+        actions: [
+          IconButton(
+            key: const Key('open_settings_button'),
+            tooltip: 'Settings',
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => SettingsScreen(
+                    settings: widget.settings,
+                    onSettingsChanged: widget.onSettingsChanged,
+                    onResetLocalData: widget.onResetLocalData,
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
       body: IndexedStack(
         index: _selectedIndex,
         children: pages,
@@ -136,45 +225,6 @@ class _WorkoraShellState extends State<_WorkoraShell> {
         selectedIndex: _selectedIndex,
         onDestinationSelected: (index) => setState(() => _selectedIndex = index),
         destinations: _destinations,
-      ),
-    );
-  }
-}
-
-class _TabPlaceholder extends StatelessWidget {
-  const _TabPlaceholder({
-    super.key,
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-  });
-
-  final String title;
-  final String subtitle;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return WorkoraPageLayout(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          WorkoraCard(
-            child: Row(
-              children: [
-                Icon(icon, size: 36, color: theme.colorScheme.primary),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: WorkoraSectionHeader(
-                    title: title,
-                    subtitle: subtitle,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }
