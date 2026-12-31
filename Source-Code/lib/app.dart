@@ -3,6 +3,7 @@ import 'models/learning_progress.dart';
 import 'screens/home_screen.dart';
 import 'screens/learn_screen.dart';
 import 'screens/quiz_screen.dart';
+import 'screens/reference_screen.dart';
 import 'services/offline_storage_repository.dart';
 import 'theme/app_theme.dart';
 import 'widgets/workora_components.dart';
@@ -120,11 +121,8 @@ class _WorkoraShellState extends State<_WorkoraShell> {
         quizBestScores: _progress.quizBestScores,
         onQuizCompleted: _recordQuizScore,
       ),
-      const _TabPlaceholder(
+      const ReferenceScreen(
         key: PageStorageKey('reference_tab'),
-        title: 'Legal & Policy References',
-        subtitle: 'Quick offline access to labor law summaries and key terms.',
-        icon: Icons.gavel_rounded,
       ),
     ];
 
