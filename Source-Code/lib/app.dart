@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'models/learning_progress.dart';
 import 'screens/home_screen.dart';
 import 'screens/learn_screen.dart';
+import 'screens/quiz_screen.dart';
 import 'services/offline_storage_repository.dart';
 import 'theme/app_theme.dart';
 import 'widgets/workora_components.dart';
@@ -62,6 +63,12 @@ class _WorkoraShellState extends State<_WorkoraShell> {
     await _storage.saveBookmarks(updated);
   }
 
+  Future<void> _recordQuizScore(String topicId, int score) async {
+    final updated = await _storage.recordQuizScore(topicId, score);
+    if (!mounted) return;
+    setState(() => _progress = updated);
+  }
+
   static const _titles = <String>[
     'Home',
     'Learn',
@@ -107,11 +114,10 @@ class _WorkoraShellState extends State<_WorkoraShell> {
         savedTopicIds: _savedTopicIds,
         onToggleBookmark: _toggleBookmark,
       ),
-      const _TabPlaceholder(
-        key: PageStorageKey('quiz_tab'),
-        title: 'Knowledge Quizzes',
-        subtitle: 'Test your understanding with instant feedback and explanations.',
-        icon: Icons.quiz_rounded,
+      QuizScreen(
+        key: const PageStorageKey('quiz_tab'),
+        quizBestScores: _progress.quizBestScores,
+        onQuizCompleted: _recordQuizScore,
       ),
       const _TabPlaceholder(
         key: PageStorageKey('reference_tab'),
